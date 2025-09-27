@@ -1,0 +1,64 @@
+-- This assumes Obsidian is loaded via HTTP(s) as in the examples in the repo
+
+-- URL base to fetch library files
+local repo = "https://raw.githubusercontent.com/deividcomsono/Obsidian/main/"
+local Library = loadstring(game:HttpGet(repo .. "Library.lua"))()
+local ThemeManager = loadstring(game:HttpGet(repo .. "addons/ThemeManager.lua"))()
+local SaveManager = loadstring(game:HttpGet(repo .. "addons/SaveManager.lua"))()
+
+-- Create the main window
+local Window = Library:CreateWindow({
+    Title = "My Obsidian UI",
+    Footer = "v0.1",
+    Icon = nil,
+    NotifySide = "Right",
+    ShowCustomCursor = true,
+})
+
+-- Create a tab
+local MainTab = Window:AddTab("Main", "gear")
+
+-- Add group boxes
+local LeftGroup = MainTab:AddLeftGroupbox("Controls")
+local RightGroup = MainTab:AddRightGroupbox("Settings")
+
+-- Add a toggle control
+LeftGroup:AddToggle("MyToggle", {
+    Text = "Enable Feature",
+    Default = false,
+    Tooltip = "Toggle this feature on/off",
+    Callback = function(value)
+        print("Toggle is now:", value)
+        if value then
+            Library:Notify({
+                Title = "Toggled On",
+                Description = "You turned the feature ON",
+                Time = 3
+            })
+        else
+            Library:Notify({
+                Title = "Toggled Off",
+                Description = "You turned the feature OFF",
+                Time = 3
+            })
+        end
+    end
+})
+
+-- Add a button
+RightGroup:AddButton("DoAction", function()
+    print("Button pressed!")
+    Library:Notify({
+        Title = "Action",
+        Description = "You pressed the button",
+        Time = 2
+    })
+end)
+
+-- (Optional) Use ThemeManager, SaveManager
+ThemeManager:SetLibrary(Library)
+SaveManager:SetLibrary(Library)
+SaveManager:SetFolder("my-obsidian-config")
+ThemeManager:ApplyToTab(MainTab)
+
+-- Done! The UI should show up when this script runs.
